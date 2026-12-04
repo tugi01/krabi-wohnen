@@ -6320,5 +6320,13 @@
   "lng": 100.9175461,
   "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
   "id": "711-w1585807775"
+ },
+ {
+  "cat": "7-Eleven",
+  "name": "7-Eleven",
+  "lat": 12.8822244,
+  "lng": 100.8874227,
+  "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
+  "id": "711-w1588945135"
  }
 ]
