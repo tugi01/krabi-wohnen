@@ -623,7 +623,7 @@ function openDetail(id){
     ['Portal', srcName(l)], ['Anbieter', l.seller||'–'], ['Online seit', l.posted ? `${onlineInfo(l).date} (${onlineInfo(l).ago}, laut Anbieter)` : 'Anbieter nennt kein Einstelldatum'], ['Aktualisiert', l.updated ? deDate(l.updated) : '–'], ['Bei uns seit', l.first_seen ? new Date(l.first_seen).toLocaleDateString('de-DE') : '–'], ['Quelle', (l.source||'–') + (l.also?.length ? ` (auch bei ${l.also.map(a=>a.source + (a.price ? ` für ${fmt(a.price)} ฿` : '')).join(', ')})` : '')],
     ...(l.approx && !l.own ? [['Lage', 'nur ungefähr (Ortsteil) – genaue Adresse beim Anbieter erfragen']] : []),
     ...(l.th && !l.full ? [['Provinz', PROVNAME(l.prov)]] : []),
-    ...(l.gone ? [['Status', 'Beim Anbieter nicht mehr online – wird beim nächsten Lauf entfernt']] : []),
+    ...(l.gone ? [['Status', 'Beim Anbieter nicht mehr online']] : []),
   ];
   const dist = DISTCATS.filter(k=>d[k]).map(k=>{
     const poi = d[k].lat!=null ? {lat:d[k].lat, lng:d[k].lng} : l.lat!=null ? (DATA.pois||[]).filter(p=>p.cat===k && p.name===d[k].name)

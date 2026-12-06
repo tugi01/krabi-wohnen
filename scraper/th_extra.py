@@ -39,7 +39,8 @@ class Blocked(Exception):
     pass
 
 
-# So lange bleiben Inserate eines sperrenden Portals in der App, danach fliegen sie raus (veraltet)
+# Sperrt ein Portal länger als so viele Tage, gibt es EINE Erinnerungsmail. Die alten Inserate bleiben trotzdem:
+# die App prüft jede sichtbare Karte live über den Worker (Preis, Fotos, "nicht mehr online").
 MAX_STALE_DAYS = int(os.environ.get("TH_EXTRA_MAX_STALE_DAYS", "14"))
 
 
@@ -374,13 +375,12 @@ def cmd_crawl(a):
     ok_date = state.get("ok_date") or max(state.get("first", {}).values(), default=today)
     stale_days = (datetime.strptime(today, "%Y-%m-%d") - datetime.strptime(ok_date, "%Y-%m-%d")).days
     out["ok_date"] = ok_date if blocked else today
-    # Provinzen/Arten mit Fehler: alte Inserate behalten, bei Sperre höchstens MAX_STALE_DAYS lang
+    # Provinzen/Arten mit Fehler oder Sperre: alte Inserate behalten
     old = state.get("items", {})
     failed = set(out["failed"])
-    keep_old = not blocked or stale_days <= MAX_STALE_DAYS
     kept = 0
     for k, it in old.items():
-        if k not in out["items"] and (it.get("ck") in failed or (blocked and keep_old)):
+        if k not in out["items"] and (it.get("ck") in failed or blocked):
             out["items"][k] = it
             kept += 1
     (ph_apply if a.source == "ph" else rh_apply)(out)
@@ -398,10 +398,9 @@ def cmd_crawl(a):
     save_gz(a.out, out)
     if blocked:
         # Sperre ist kein Programmfehler: Warnung im Lauf statt nächtlicher Fehlermail.
-        # Nur genau am Tag, an dem der alte Stand verfällt, einmal rot werden (eine Mail).
+        # Nur einmal nach MAX_STALE_DAYS rot werden (eine Erinnerungsmail).
         msg = (f"{a.source}: Portal sperrt seit {stale_days} Tagen (letzter guter Lauf {ok_date}), "
-               + (f"alter Stand bleibt noch {MAX_STALE_DAYS - stale_days} Tage" if keep_old
-                  else "alte Inserate entfernt"))
+               f"alter Stand bleibt, die App prüft jede Karte live")
         print(f"::warning::{msg}", flush=True)
         if stale_days == MAX_STALE_DAYS + 1:
             sys.exit(3)
