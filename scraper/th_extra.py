@@ -39,6 +39,10 @@ class Blocked(Exception):
     pass
 
 
+# So lange bleiben Inserate eines sperrenden Portals in der App, danach fliegen sie raus (veraltet)
+MAX_STALE_DAYS = int(os.environ.get("TH_EXTRA_MAX_STALE_DAYS", "14"))
+
+
 def log(*a):
     print(time.strftime("%H:%M:%S"), *a, flush=True)
 
@@ -365,17 +369,22 @@ def cmd_crawl(a):
     except Blocked as e:
         blocked = True
         log("Zugriff verweigert (", e, ") – Abruf wird beendet, alter Stand bleibt")
-    # Provinzen/Arten mit Fehler: alte Inserate behalten
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    # Letzter Lauf ohne Sperre (ältere Stände ohne Feld: jüngstes "first" = letzter erfolgreicher Lauf)
+    ok_date = state.get("ok_date") or max(state.get("first", {}).values(), default=today)
+    stale_days = (datetime.strptime(today, "%Y-%m-%d") - datetime.strptime(ok_date, "%Y-%m-%d")).days
+    out["ok_date"] = ok_date if blocked else today
+    # Provinzen/Arten mit Fehler: alte Inserate behalten, bei Sperre höchstens MAX_STALE_DAYS lang
     old = state.get("items", {})
     failed = set(out["failed"])
+    keep_old = not blocked or stale_days <= MAX_STALE_DAYS
     kept = 0
     for k, it in old.items():
-        if k not in out["items"] and (it.get("ck") in failed or blocked):
+        if k not in out["items"] and (it.get("ck") in failed or (blocked and keep_old)):
             out["items"][k] = it
             kept += 1
     (ph_apply if a.source == "ph" else rh_apply)(out)
     first = state.get("first", {})
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     for k, it in out["items"].items():
         first.setdefault(k, today)
         it["first"] = first[k]
@@ -388,7 +397,14 @@ def cmd_crawl(a):
         sys.exit(4)
     save_gz(a.out, out)
     if blocked:
-        sys.exit(3)
+        # Sperre ist kein Programmfehler: Warnung im Lauf statt nächtlicher Fehlermail.
+        # Nur genau am Tag, an dem der alte Stand verfällt, einmal rot werden (eine Mail).
+        msg = (f"{a.source}: Portal sperrt seit {stale_days} Tagen (letzter guter Lauf {ok_date}), "
+               + (f"alter Stand bleibt noch {MAX_STALE_DAYS - stale_days} Tage" if keep_old
+                  else "alte Inserate entfernt"))
+        print(f"::warning::{msg}", flush=True)
+        if stale_days == MAX_STALE_DAYS + 1:
+            sys.exit(3)
 
 
 def main():
