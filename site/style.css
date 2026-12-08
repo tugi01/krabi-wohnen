@@ -331,3 +331,13 @@ select{-webkit-appearance:none;appearance:none;min-height:44px;font-size:16px;co
 .tapfx-box.out{opacity:0;transition:opacity .12s linear}
 .panel .legal a{display:inline-flex;align-items:center;min-height:44px}
 .thpick .provsub{margin:14px 0 6px}
+
+/* Gyms mit DTV: goldener Ring auf der Karte, goldene Marke in Liste und Inserat */
+.poi.dtv{border-color:#f5b301;box-shadow:0 0 0 3px rgba(245,179,1,.6),0 2px 6px rgba(0,0,0,.3);position:relative}
+.poi.dtv::after{content:"DTV";position:absolute;left:50%;top:-11px;transform:translateX(-50%);font:800 8px/1 system-ui,sans-serif;letter-spacing:.3px;color:#1b1300;background:#f5b301;border-radius:4px;padding:2px 3px}
+#map.far .poi.dtv{width:14px;height:14px;transform:translate(6px,6px);box-shadow:0 0 0 2px rgba(245,179,1,.7)}
+#map.far .poi.dtv::after{display:none}
+.dchip.dtv{background:#f5b301;color:#1b1300}
+.dchip.dtv b,.dtvtag{font-weight:800;letter-spacing:.2px}
+.dtvtag{background:#f5b301;color:#1b1300;border-radius:4px;padding:0 4px;font-size:.78em}
+dt.dtvrow{font-weight:700}

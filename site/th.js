@@ -30,6 +30,7 @@ const TH = {
       kind:x.kind || null, area:x.area || null, price_max:x.price_max || null, updated:x.upd || null };
     if(x.d){ l.dist = {}; for(const [c,v] of Object.entries(x.d)) l.dist[c] = {km:v[0], min:null, name:v[1], lat:v[2], lng:v[3], road:false}; }
     if(x.dr){ l.dist = l.dist || {}; for(const [c,v] of Object.entries(x.dr)) l.dist[c] = {...(l.dist[c]||{}), km:v[0], min:v[1], name:v[2], road:true}; }
+    if(typeof gymDist === 'function') gymDist(l);
     const det = TH.detail.get(l.url); if(det) TH.merge(l, det);
     return l;
   },

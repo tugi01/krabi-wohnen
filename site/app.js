@@ -17,6 +17,65 @@ const LAYERS = { Strand:true, Moschee:true, 'Muay Thai':true, '7-Eleven':true, M
 const POICOL = { Strand:['#1b8cb2','🏖'], Moschee:['#2f7d4b','🕌'], 'Muay Thai':['#7d54a4','🥊'], Markt:['#d9480f','🍜'], '7-Eleven':['#ffffff','<svg class="ico711" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="6" fill="#fff"/><rect x="5" y="9" width="22" height="4" fill="#f58220"/><rect x="5" y="15" width="22" height="4" fill="#00843d"/><rect x="5" y="21" width="22" height="4" fill="#ee2737"/><path d="M10 5h13l-7 23h-5l6-18h-7z" fill="#00843d" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>'], Einkauf:['#ad841a','🛒'], Krankenhaus:['#c0392b','🏥'] };
 const TXTICON = c => c==='7-Eleven' ? '7-11' : POICOL[c][1];
 const DISTCATS = ['Strand','Moschee','Muay Thai','7-Eleven','Markt','Einkauf','Krankenhaus'];
+
+// ---- Gyms aus data/gyms.json (Overture Maps: Meta, Foursquare, Microsoft). Sie ergänzen die Orte aus OpenStreetMap,
+// das nur einen Bruchteil der Gyms kennt. Erzeugt von scraper/gyms.py, Feld dtv = Seite des Gyms, die das DTV nennt.
+const SHOW_DTV = true, SHOW_SPORT = false, GYM_LABEL = 'Muay Thai';
+let GYMS = [], GYMINFO = null;
+async function loadGyms(){
+  try { const j = await (await fetch('data/gyms.json')).json(); GYMINFO = j;
+    GYMS = j.gyms.map(g => ({cat:'Muay Thai', lat:g[0], lng:g[1], name:g[2], sport:g[3], web:g[4], dtv:SHOW_DTV ? g[5] : '', gym:true})); }
+  catch { GYMS = []; }
+}
+function sportOf(name){
+  const n = String(name||''), s = [];
+  if(/muay|(?<!ห)มวย|thai ?boxing/i.test(n)) s.push('Muay Thai');
+  if(/kick[- ]?box/i.test(n)) s.push('Kickboxen');
+  if(/(?<!thai ?)(?<!kick[- ]?)boxing|\bboxe?\b|quyền anh/i.test(n)) s.push('Boxen');
+  if(/\bmma\b/i.test(n)) s.push('MMA');
+  return s.join(', ');
+}
+const gymSport = x => x.sport || sportOf(x.name) || 'Kampfsport';
+// nächstes Gym und nächstes Gym mit DTV je Inserat (Luftlinie × 1,3 wie bei allen geschätzten Wegen)
+function gymDist(l){
+  if(!l || l.lat == null || !GYMS.length) return;
+  const cos = Math.cos(l.lat * Math.PI / 180); let b = null, bk = 1e9, t = null, tk = 1e9;
+  for(const g of GYMS){
+    const dy = (g.lat - l.lat) * 111.2; if(dy > 60 || dy < -60) continue;
+    const dx = (g.lng - l.lng) * 111.2 * cos; if(dx > 60 || dx < -60) continue;
+    const k = Math.hypot(dx, dy);
+    if(k < bk){ bk = k; b = g; }
+    if(g.dtv && k < tk){ tk = k; t = g; }
+  }
+  const d = l.dist = l.dist || {}, r = k => Math.round(k * 13) / 10, cur = d['Muay Thai'];
+  if(b && (!cur || r(bk) < cur.km)) d['Muay Thai'] = {km:r(bk), min:null, name:b.name, lat:b.lat, lng:b.lng, road:false, sport:b.sport, web:b.web};
+  if(t) d.DTV = {km:r(tk), min:null, name:t.name, lat:t.lat, lng:t.lng, road:false, url:t.dtv};
+}
+// Orte für die Karte: die geladenen Orte plus Gyms im Ausschnitt. Liegt ein Gym schon aus OpenStreetMap vor (< 80 m),
+// bleibt dieser Eintrag und bekommt Sportart, Internetseite und DTV dazu. Weit herausgezoomt nur Gyms mit DTV.
+function poisForMap(){
+  const base = DATA.pois || [];
+  if(!GYMS.length) return base;
+  let q, far = false;
+  if(DATA.th){ if(!map) return base; q = thBoundsOf(map); far = map.getZoom() < 10; }
+  else { const ls = (DATA.listings||[]).filter(l => l.lat != null); if(!ls.length) return base;
+    q = [Math.min(...ls.map(l=>l.lat)) - .15, Math.min(...ls.map(l=>l.lng)) - .15, Math.max(...ls.map(l=>l.lat)) + .15, Math.max(...ls.map(l=>l.lng)) + .15]; }
+  const own = base.filter(p => p.cat === 'Muay Thai'), out = [];
+  for(const g of GYMS){
+    if(g.lat < q[0] || g.lat > q[2] || g.lng < q[1] || g.lng > q[3] || (far && !g.dtv)) continue;
+    const o = own.find(p => Math.abs(p.lat - g.lat) < 0.0008 && Math.abs(p.lng - g.lng) < 0.0008);
+    if(o){ if(g.dtv) o.dtv = g.dtv; o.sport = o.sport || g.sport; o.web = o.web || g.web; continue; }
+    out.push(g);
+  }
+  return base.concat(out);
+}
+function gymPopup(p){
+  if(p.cat !== 'Muay Thai') return '';
+  return (SHOW_SPORT ? `<br>Sportart: ${esc(gymSport(p))}` : '')
+    + (p.dtv ? `<br><b class="dtvtag">DTV</b> Nennt auf der eigenen Seite Unterlagen für das Destination Thailand Visa. <a target="_blank" rel="noopener" href="${esc(p.dtv)}">Seite zum DTV ↗</a>` : '')
+    + (p.web && p.web !== p.dtv ? `<br><a target="_blank" rel="noopener" href="${esc(/^https?:/.test(p.web) ? p.web : 'http://' + p.web)}">Internetseite ↗</a>` : '')
+    + (p.gym ? '<br><small>Aus Overture Maps ergänzt. Lage und Betrieb vor Ort prüfen.</small>' : '');
+}
 // Thailand: nichts vorfiltern (alles stellt man selbst ein); Krabi/Pattaya: Wunschkriterien als Start
 const DEF_OF = c => c==='thailand' ? {...DEFAULTS, old:true, unknown:true, sizeUnknown:true, size:0, price:150000} : DEFAULTS;
 const LAY_OF = c => c==='thailand' ? {...LAYERS, '7-Eleven':false, Markt:false} : LAYERS;
@@ -232,6 +291,7 @@ function filtered(onlyFav=false){
     market:(a,b)=>(a.dist?.Markt?.km??99)-(b.dist?.Markt?.km??99),
     seven:(a,b)=>(a.dist?.['7-Eleven']?.km??99)-(b.dist?.['7-Eleven']?.km??99),
     gym:(a,b)=>(a.dist?.['Muay Thai']?.km??99)-(b.dist?.['Muay Thai']?.km??99),
+    dtv:(a,b)=>(a.dist?.DTV?.km??999)-(b.dist?.DTV?.km??999),
     size:(a,b)=>(sizeOf(b)||0)-(sizeOf(a)||0),
   }[state.filters.sort] || ((a,b)=>a.price-b.price);
   rows.sort(by);
@@ -250,7 +310,7 @@ function card(l){
   const e = eur(l.price);
   const d = l.dist || {};
   // alle Entfernungen direkt in der Liste (bei grober Lage nur „ca.“)
-  const distTxt = DISTCATS.filter(k=>d[k]).map(k=>`<span class="dchip" title="${esc(k)}: ${esc(d[k].name||'')}">${k==='7-Eleven'?'<b class="d711">7-11</b>':TXTICON(k)} ${l.approx?'ca. ':''}${String(d[k].km).replace('.',',')} km${d[k].min!=null && !l.approx?` <small>${d[k].min} min</small>`:''}</span>`).join('');
+  const distTxt = DISTCATS.filter(k=>d[k]).map(k=>`<span class="dchip${k==='Muay Thai' && d.DTV && d.DTV.name===d[k].name ? ' dtv' : ''}" title="${esc(k==='Muay Thai' ? GYM_LABEL : k)}: ${esc(d[k].name||'')}${k==='Muay Thai' && SHOW_SPORT ? ' ('+esc(gymSport(d[k]))+')' : ''}">${k==='7-Eleven'?'<b class="d711">7-11</b>':TXTICON(k)} ${l.approx?'ca. ':''}${String(d[k].km).replace('.',',')} km${d[k].min!=null && !l.approx?` <small>${d[k].min} min</small>`:''}${k==='Muay Thai' && d.DTV && d.DTV.name===d[k].name ? ' <b>DTV</b>' : ''}</span>${k==='Muay Thai' && d.DTV && d.DTV.name!==d[k].name && d.DTV.km<=40 ? `<span class="dchip dtv" title="Nächstes Gym mit DTV: ${esc(d.DTV.name)}">🥊 <b>DTV</b> ${l.approx?'ca. ':''}${String(d.DTV.km).replace('.',',')} km</span>` : ''}`).join('');
   const sg = nearSights(l, 2, 15);
   return `<article class="card" data-id="${esc(l.id)}" tabindex="0" aria-label="${esc(l.title)}">
     ${img}
@@ -386,11 +446,11 @@ function watchPhotoCards(){
 function buildPoiLayers(){
   for(const g of Object.values(poiLayers)) { g.clearLayers(); }
   for(const c of Object.keys(POICOL)) poiLayers[c] = poiLayers[c] || L.layerGroup();
-  for(const p of DATA.pois){
+  for(const p of poisForMap()){
     const [c,e] = POICOL[p.cat] || ['#555','•'];
     const boat = p.cat==='Strand' && p.boat;
-    L.marker([p.lat,p.lng], {icon:L.divIcon({className:'', html:`<div class="poi${boat?' boat':''}${p.cat==='7-Eleven'?' seven':''}" style="background:${c}">${e}</div>`, iconSize:[26,26], iconAnchor:[13,13]}), zIndexOffset:-100})
-      .bindPopup(`<b>${esc(p.name)}</b><br>${esc(p.cat)}${boat?' – nur mit dem Boot erreichbar':''}${p.note?`<br>${esc(p.note)}`:''}<br><a target="_blank" rel="noopener" href="${esc(gmPlace(p.lat,p.lng))}">📍 Google Maps</a>`)
+    L.marker([p.lat,p.lng], {icon:L.divIcon({className:'', html:`<div class="poi${p.dtv?' dtv':''}${boat?' boat':''}${p.cat==='7-Eleven'?' seven':''}" style="background:${c}">${e}</div>`, iconSize:[26,26], iconAnchor:[13,13]}), zIndexOffset:-100})
+      .bindPopup(`<b>${esc(p.name)}</b><br>${esc(p.cat==='Muay Thai' ? GYM_LABEL : p.cat)}${boat?' – nur mit dem Boot erreichbar':''}${p.note && !p.gym?`<br>${esc(p.note)}`:''}${gymPopup(p)}<br><a target="_blank" rel="noopener" href="${esc(gmPlace(p.lat,p.lng))}">📍 Google Maps</a>`)
       .addTo(poiLayers[p.cat] || (poiLayers[p.cat]=L.layerGroup()));
   }
 }
@@ -542,7 +602,8 @@ function renderInfo(){
       <p>Fläche bekannt (genau oder als Stufe): <b>${fmt(cov.sz)}</b> · Baujahr bekannt: <b>${fmt(cov.by)}</b>. Fehlende Angaben stehen oft auf der Inseratsseite – sie werden beim Öffnen nachgeladen.</p>
       <p>Neu seit dem letzten Lauf: ${fmt(i.new_since_last)} · entfernt: ${fmt(i.removed_since_last)}</p>
       ${Object.keys(pc).length?`<p>Auf der Karte: ${fmt(pc['Moschee'])} Moscheen · ${fmt(pc['Muay Thai'])} Muay-Thai-/Box-Gyms · ${fmt(pc['7-Eleven'])} 7-Eleven · ${fmt(pc['Markt'])} Märkte · ${fmt(pc['Strand'])} Strände · ${fmt(pc['Einkauf'])} Einkauf · ${fmt(pc['Krankenhaus'])} Krankenhäuser</p>`:''}
-      <p class="muted">${esc(CITIES.thailand.note)} Quellen: DotProperty/FazWaz, PropertyHub, Renthub, BahtSold, Meezub. Nicht enthalten: Facebook (verbietet automatisches Auslesen), FazWaz-Direktseite, Hipflat, DDproperty, Nestopa, Livinginsider (sperren Programme aus), Thailand-Property (verbietet es). Orte aus OpenStreetMap, Moscheen in Pattaya zusätzlich aus dem CICOT-Verzeichnis.</p></section>
+      <p class="muted">${esc(CITIES.thailand.note)} Quellen: DotProperty/FazWaz, PropertyHub, Renthub, BahtSold, Meezub. Nicht enthalten: Facebook (verbietet automatisches Auslesen), FazWaz-Direktseite, Hipflat, DDproperty, Nestopa, Livinginsider (sperren Programme aus), Thailand-Property (verbietet es). Orte aus OpenStreetMap, Moscheen in Pattaya zusätzlich aus dem CICOT-Verzeichnis.</p>
+      <p class="muted">${GYMINFO ? ` Gyms zusätzlich aus Overture Maps (Orte von Meta, Foursquare und Microsoft): ${fmt(GYMINFO.count)}, davon ${fmt(GYMINFO.dtv)} mit DTV. So markiert ist ein Gym, wenn seine eigene Internetseite Unterlagen für das Destination Thailand Visa nennt. Das ist die Angabe des Gyms und keine amtliche Zulassung, eine amtliche Liste gibt es nicht. Gyms ohne eigene Internetseite sind nicht geprüft. Diese Einträge können veraltet sein, Lage und Betrieb vor Ort prüfen.` : ''}</p></section>
       <section class="panel"><h2>Inserate je Provinz</h2><div class="tablewrap"><table><tr><th>Provinz</th><th>Inserate</th></tr>${pr}</table></div></section>${settingsPanel()}`;
     return;
   }
@@ -564,7 +625,8 @@ function renderInfo(){
       <p class="muted">${esc(KLIMA.drive_source)}. Mit dem Roller ähnlich.</p></section>
     <section class="panel"><h2>Was in ${esc(name)} auf der Karte ist</h2>
       <p>${nPois('Moschee')} Moscheen · ${nPois('Muay Thai')} Muay-Thai-/Box-Gyms · ${nPois('7-Eleven')} 7-Eleven · ${nPois('Markt')} Nacht- und Essensmärkte · ${nPois('Einkauf')} Supermärkte und Einkaufszentren · ${nPois('Krankenhaus')} Krankenhäuser · ${nPois('Strand')} Strände ohne Boot erreichbar</p>
-      <p class="muted">Orte aus OpenStreetMap (dort fehlende Orte fehlen auch hier). ${CITY==="pattaya"?"Moscheen zusätzlich aus dem offiziellen Moschee-Verzeichnis des Zentralen Islamkomitees Thailands (CICOT) und Gebets-Verzeichnissen ergänzt, Lage mit mindestens einer Kartenquelle geprüft. ":""}${esc(CITIES[CITY].note)}</p></section>
+      <p class="muted">Orte aus OpenStreetMap (dort fehlende Orte fehlen auch hier). ${CITY==="pattaya"?"Moscheen zusätzlich aus dem offiziellen Moschee-Verzeichnis des Zentralen Islamkomitees Thailands (CICOT) und Gebets-Verzeichnissen ergänzt, Lage mit mindestens einer Kartenquelle geprüft. ":""}${esc(CITIES[CITY].note)}</p>
+      <p class="muted">${GYMINFO ? ` Gyms zusätzlich aus Overture Maps (Orte von Meta, Foursquare und Microsoft): ${fmt(GYMINFO.count)}, davon ${fmt(GYMINFO.dtv)} mit DTV. So markiert ist ein Gym, wenn seine eigene Internetseite Unterlagen für das Destination Thailand Visa nennt. Das ist die Angabe des Gyms und keine amtliche Zulassung, eine amtliche Liste gibt es nicht. Gyms ohne eigene Internetseite sind nicht geprüft. Diese Einträge können veraltet sein, Lage und Betrieb vor Ort prüfen.` : ''}</p></section>
     <section class="panel"><h2>Wetter-Vergleich der geprüften Orte</h2>
       <div class="tablewrap"><table><tr><th>Ort</th><th>Regen&shy;tage</th><th>mm</th><th>Ø max °C</th></tr>${rows}</table></div>
       <p class="muted">${esc(KLIMA.source)}. Modelldaten zählen eher zu viele Regentage; für den Vergleich untereinander taugen sie.</p></section>${settingsPanel()}`;
@@ -631,6 +693,8 @@ function openDetail(id){
     return [`${TXTICON(k)==='7-11'?'🏪':TXTICON(k)} ${k}`, `${l.approx?'ca. ':''}${String(d[k].km).replace('.',',')} km${d[k].min!=null && !l.approx?`, ca. ${d[k].min} min`:''}${l.approx?' (Lage nur ungefähr)':d[k].road?'':' (geschätzt)'} – ${d[k].name}`,
       poi ? gmRoute(l, poi) : null];
   });
+  for(const r of dist) if(/Muay Thai$/.test(r[0])){ r[0] = r[0].replace('Muay Thai', GYM_LABEL); if(SHOW_SPORT) r[1] += ` (${gymSport(d['Muay Thai'])})`; if(d['Muay Thai'].web) r[3] = ['Internetseite', d['Muay Thai'].web]; }
+  if(d.DTV) dist.splice(dist.findIndex(r => r[0].endsWith(GYM_LABEL)) + 1, 0, ['🥊 Muay Thai mit DTV', `${l.approx?'ca. ':''}${String(d.DTV.km).replace('.',',')} km (geschätzt), ${d.DTV.name}`, gmRoute(l, d.DTV), ['Seite zum DTV', d.DTV.url]]);
   const sights = nearSights(l, 5, 20).map(x => [`⭐ ${x.kind}`, `ca. ${String(x.km).replace('.',',')} km – ${x.name}`, gmRoute(l, x)]);
   if(!sights.length && l.lat != null) ensureSights([l]).then(nw => { if(nw && !$('#detail').hidden && $('#detail [data-fav]')?.dataset.fav === l.id) openDetail(l.id); });
   const nav = l.lat!=null ? gmPlace(l.lat, l.lng) : null;
@@ -638,7 +702,7 @@ function openDetail(id){
   $('#detail').innerHTML = `<div class="grab"></div>${back}
     ${gal?`<div class="gallery">${gal}</div>`:''}
     <h2 id="dTitle">${esc(l.title)}</h2>
-    <dl>${[...rows, ...dist, ...sights].map(([k,v,u])=>`<dt>${esc(k)}</dt><dd>${esc(v)}${u?` <a class="rlink" href="${esc(u)}" target="_blank" rel="noopener" aria-label="Route vom Objekt zu ${esc(k)} in Google Maps">Route ↗</a>`:''}</dd>`).join('')}</dl>
+    <dl>${[...rows, ...dist, ...sights].map(([k,v,u,w])=>`<dt${/DTV/.test(k)?' class="dtvrow"':''}>${esc(k)}</dt><dd>${esc(v)}${u?` <a class="rlink" href="${esc(u)}" target="_blank" rel="noopener" aria-label="Route vom Objekt zu ${esc(k)} in Google Maps">Route ↗</a>`:''}${w?` <a class="rlink" href="${esc(/^https?:/.test(w[1]) ? w[1] : 'http://' + w[1])}" target="_blank" rel="noopener">${esc(w[0])} ↗</a>`:''}</dd>`).join('')}</dl>
     ${l.description?`<p class="desc">${esc(fmtDesc(l.description))}</p>`:''}
     <p class="note">${l.own ? 'Von dir eingetragen. Entfernungen sind Schätzungen (Luftlinie × 1,3) ab dem Ort, den du auf der Karte gesetzt hast.'
       : `Angaben aus dem Inserat, nicht vom Vermieter bestätigt. Vor jeder Zahlung besichtigen und Vertrag prüfen. ${l.th && !l.full || l.approx ? 'Entfernungen sind Schätzungen (Luftlinie × 1,3)' : 'Entfernungen: Straßen-km und Fahrzeit (Auto-Profil, Roller ähnlich)'} ab dem Kartenpunkt des Inserats zum nächstgelegenen Ort; Strände nur, wenn ohne Boot erreichbar.`}</p>
@@ -884,7 +948,7 @@ async function loadCity(city){
     } else {
       const r = await fetch(`data/${city}/listings.json`, {cache:'no-cache'});
       if(!r.ok) throw new Error(r.status);
-      const d = await r.json(); if(city !== CITY) return; DATA = d; DATA.listings = DATA.listings.filter(isHome); unpackDist(DATA.listings); if(!DATA.th) DATA.count = DATA.listings.length; markCoarse(DATA.listings);
+      const d = await r.json(); if(city !== CITY) return; DATA = d; DATA.listings = DATA.listings.filter(isHome); unpackDist(DATA.listings); DATA.listings.forEach(gymDist); if(!DATA.th) DATA.count = DATA.listings.length; markCoarse(DATA.listings);
     }
   }catch(err){
     $('#stand').textContent = 'Daten konnten nicht geladen werden (offline?).'; $('#list').innerHTML = ''; return;
@@ -1014,7 +1078,7 @@ function ownToListing(o){
       const km = haversine([o.lat,o.lng],[p.lat,p.lng]) * 1.3;
       if(!dist[p.cat] || km < dist[p.cat].km) dist[p.cat] = {km:Math.round(km*10)/10, min:null, name:p.name, road:false};
     }
-    l.dist = dist;
+    l.dist = dist; gymDist(l);
   }
   return l;
 }
@@ -1067,6 +1131,7 @@ async function init(){
   bindFilters();
   fetch('data/klima.json', {cache:'no-cache'}).then(x=>x.json()).then(k=>{ KLIMA=k; if(view==='info') renderInfo(); }).catch(()=>{});
   const hc = new URLSearchParams(location.hash.slice(1)).get('c'); if(hc && CITIES[hc]) CITY = hc;
+  await loadGyms();
   await loadCity(CITY);
   const sv = (() => { try { return localStorage.getItem('krabiwohnen.view'); } catch { return null; } })();
   if(sv && sv !== 'list' && ['map','info','fav'].includes(sv) && !location.hash) setTab(sv);

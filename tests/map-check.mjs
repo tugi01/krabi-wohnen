@@ -41,7 +41,7 @@ for (const [name, bt] of [['webkit', webkit], ['chromium', chromium]]) {
   const tm = await p.evaluate(() => ({pins: document.querySelectorAll('.leaflet-marker-pane .pin').length, dots: document.querySelectorAll('.leaflet-overlay-pane canvas').length, bub: document.querySelectorAll('.bubble').length, hint: document.querySelector('#mapHint').textContent, z: map.getZoom()}));
   ok(tm.pins > 0 || tm.dots > 0, `${name}: Thailand-Karte Rayong zeigt Inserate (${tm.pins} Pins, Zoom ${tm.z}, Hinweis „${tm.hint}“)`);
   await p.screenshot({path: `${OUT}/th-${name}.png`});
-  await p.evaluate(() => map.setZoom(6)); await p.waitForTimeout(1500);
+  await p.evaluate(() => { map.setZoom(6); }); await p.waitForTimeout(1500);
   ok(await p.$$eval('.bubble', x => x.length) > 0, `${name}: herausgezoomt Zahlen-Blasen`);
   ok(errs.length === 0, `${name}: keine JS-Fehler ${errs.join(' | ')}`);
   await b.close();
