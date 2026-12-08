@@ -69,7 +69,7 @@ def count(prov, query):
             time.sleep(DELAY)
             return n or 0
         except Exception as e:  # noqa: BLE001
-            log("Zählfehler", prov, query, str(e)[:80])
+            log("Zählfehler", prov, query, str(e)[-80:])
             if "403" in str(e) or "429" in str(e):
                 sys.exit(3)                 # gesperrt: Vorbereitung abbrechen
             time.sleep(5)

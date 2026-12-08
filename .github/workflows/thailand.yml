@@ -6,6 +6,7 @@ name: Ganz Thailand aktualisieren
 on:
   schedule:
     - cron: "0 19 * * *"    # 02:00 Uhr Thailand
+    - cron: "0 7 * * *"     # 14:00 Uhr Thailand: zweiter Versuch, läuft nur wenn die Daten älter als 20 h sind
   workflow_dispatch:
 
 # nie zwei Thailand-Abrufe gleichzeitig (ein Lauf dauert 8–9 h; der nächste wartet)
@@ -22,21 +23,50 @@ jobs:
   bands:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    outputs:
+      go: ${{ steps.prep.outputs.go }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
+      - name: Sind die Daten schon frisch?
+        id: fresh
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          # Geplante Läufe überspringen, wenn die Daten jünger als 20 h sind (dann war der andere Lauf erfolgreich).
+          # Von Hand gestartete Läufe laufen immer.
+          upd=$(gh release view th-data --json assets --jq '.assets[] | select(.name=="th-data.tar.gz") | .updatedAt' || true)
+          age=999
+          [ -n "$upd" ] && age=$(( ( $(date +%s) - $(date -d "$upd" +%s) ) / 3600 ))
+          echo "Daten sind $age h alt"
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$age" -lt 20 ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Daten sind erst $age h alt, dieser Lauf wird übersprungen"
+          fi
       - name: Letzten Zustand holen
+        if: steps.fresh.outputs.skip != 'true'
         env: { GH_TOKEN: "${{ github.token }}" }
         run: gh release download th-data -p th-state.json.gz -D . || echo "noch kein Zustand"
       - name: Große Suchen in Preisbänder teilen (Portal zeigt max. 10.000 Treffer je Suche)
+        id: prep
+        if: steps.fresh.outputs.skip != 'true'
         env: { TH_DELAY: "3" }
-        run: python3 scraper/th_crawl.py bands --state th-state.json.gz --out prep/th-state.json.gz
+        run: |
+          rc=0
+          python3 scraper/th_crawl.py bands --state th-state.json.gz --out prep/th-state.json.gz || rc=$?
+          if [ "$rc" = 3 ]; then
+            echo "::warning::DotProperty verweigert gerade den Abruf. Nichts wird geändert, die App behält die letzten Daten."
+            exit 0
+          fi
+          [ "$rc" = 0 ] || exit "$rc"
+          echo "go=true" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
+        if: steps.prep.outputs.go == 'true'
         with: { name: state, path: prep/, retention-days: 2 }
 
   crawl:
     needs: bands
+    if: needs.bands.outputs.go == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 330
     strategy:
@@ -51,15 +81,61 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: state, path: . }
       - name: Listenseiten laden
+        id: crawl
         env: { TH_MAX_SECONDS: "17500", TH_DELAY: "3" }
-        run: python3 scraper/th_crawl.py crawl --shard ${{ matrix.shard }} --of 4 --state th-state.json.gz --out shards/s${{ matrix.shard }}.json.gz
+        run: |
+          rc=0
+          python3 scraper/th_crawl.py crawl --shard ${{ matrix.shard }} --of 4 --state th-state.json.gz --out shards/s${{ matrix.shard }}.json.gz || rc=$?
+          if [ "$rc" = 3 ]; then
+            # Teil nicht hochladen: dann fehlt er beim Prüfen und nichts wird veröffentlicht (alter Stand bleibt)
+            echo "::warning::DotProperty verweigert gerade den Abruf (Teil ${{ matrix.shard }}). Die App behält die letzten Daten."
+            exit 0
+          fi
+          [ "$rc" = 0 ] || exit "$rc"
+          echo "ok=true" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
+        if: steps.crawl.outputs.ok == 'true'
         with: { name: "shard-${{ matrix.shard }}", path: shards/, retention-days: 2 }
 
-  build:
+  check:
     needs: [bands, crawl]
+    if: needs.bands.outputs.go == 'true' && needs.crawl.result == 'success'
+    runs-on: ubuntu-latest
+    outputs:
+      ok: ${{ steps.n.outputs.ok }}
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: { pattern: "shard-*", path: shards, merge-multiple: true }
+      - name: Sind alle 4 Teile da?
+        id: n
+        run: |
+          n=$(ls shards/s*.json.gz 2>/dev/null | wc -l)
+          echo "$n von 4 Teilen vorhanden"
+          if [ "$n" = 4 ]; then echo "ok=true" >> "$GITHUB_OUTPUT"
+          else echo "::warning::Nur $n von 4 Teilen geladen. Nichts wird veröffentlicht, die App behält die letzten Daten."; fi
+
+  stale:
+    # Erinnerung (eine einzige Mail), wenn die Thailand Daten seit 15 Tagen nicht mehr erneuert wurden
+    needs: [bands, check]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wie alt sind die Daten?
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          upd=$(gh release view th-data -R "${{ github.repository }}" --json assets --jq '.assets[] | select(.name=="th-data.tar.gz") | .updatedAt')
+          days=$(( ( $(date +%s) - $(date -d "$upd" +%s) ) / 86400 ))
+          echo "Thailand Daten sind $days Tage alt (Stand $upd)"
+          if [ "$days" = 15 ] && [ "$(date -u +%H)" -lt 12 ]; then
+            echo "::error::DotProperty verweigert seit $days Tagen den Abruf. Die App zeigt noch den Stand vom $upd."
+            exit 1
+          fi
+
+  build:
+    needs: [bands, crawl, check]
     # nur veröffentlichen, wenn ALLE Teile durchgelaufen sind (sonst bleibt der alte Stand)
-    if: needs.bands.result == 'success' && needs.crawl.result == 'success'
+    if: needs.check.outputs.ok == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     concurrency: { group: pages, cancel-in-progress: false }
