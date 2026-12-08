@@ -8,7 +8,7 @@ for (const [name, bt] of [['chromium', chromium], ['webkit', webkit]]) {
   const b = await bt.launch(); const ctx = await b.newContext({viewport:{width:393,height:852},deviceScaleFactor:2,isMobile:true,hasTouch:true,locale:'de-DE'});
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   for (const city of ['krabi', 'pattaya']) {
-    await p.goto(URL); await p.waitForSelector('.card', {timeout: 20000});
+    await p.goto(URL); await p.waitForSelector('.card,.provs button', {timeout: 20000});
     if(await p.evaluate(c => CITY !== c, city)){ await p.evaluate(c => loadCity(c), city); await p.waitForFunction(c => CITY === c && document.querySelector('.card'), city); }
     const s = await p.evaluate(() => { const ls = DATA.listings.filter(l => l.lat != null);
       return {gyms: GYMS.length, dtvAll: GYMS.filter(g => g.dtv).length, n: ls.length, withGym: ls.filter(l => l.dist?.['Muay Thai']).length, withDtv: ls.filter(l => l.dist?.DTV).length,
