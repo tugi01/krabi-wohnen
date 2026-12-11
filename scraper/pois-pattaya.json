@@ -3603,14 +3603,6 @@
  },
  {
   "cat": "7-Eleven",
-  "name": "7-Eleven – ถนนสุขุมวิท",
-  "lat": 12.7185878,
-  "lng": 101.0416422,
-  "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
-  "id": "711-n2844323902"
- },
- {
-  "cat": "7-Eleven",
   "name": "7-Eleven",
   "lat": 12.7224335,
   "lng": 101.0500125,
@@ -6328,5 +6320,13 @@
   "lng": 100.8874227,
   "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
   "id": "711-w1588945135"
+ },
+ {
+  "cat": "7-Eleven",
+  "name": "7-Eleven",
+  "lat": 12.7186066,
+  "lng": 101.0416936,
+  "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
+  "id": "711-w1592935821"
  }
 ]
