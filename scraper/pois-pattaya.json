@@ -2666,6 +2666,14 @@
   "id": "mkt-n10177767484"
  },
  {
+  "cat": "Markt",
+  "name": "Тайский ночной рынок",
+  "lat": 12.9667336,
+  "lng": 100.8952845,
+  "note": "Öffnungszeiten vor Ort erfragen",
+  "id": "mkt-n14488312101"
+ },
+ {
   "cat": "7-Eleven",
   "name": "7-Eleven",
   "lat": 12.9274103,
@@ -6328,13 +6336,5 @@
   "lng": 101.0416936,
   "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
   "id": "711-w1592935821"
- },
- {
-  "cat": "Markt",
-  "name": "Тайский ночной рынок",
-  "lat": 12.9667336,
-  "lng": 100.8952845,
-  "note": "Öffnungszeiten vor Ort erfragen",
-  "id": "mkt-n14488312101"
  }
 ]
