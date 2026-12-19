@@ -2932,14 +2932,6 @@
  {
   "cat": "7-Eleven",
   "name": "7-Eleven",
-  "lat": 12.7248644,
-  "lng": 101.0547373,
-  "note": "24 Stunden geöffnet",
-  "id": "711-n1001527937"
- },
- {
-  "cat": "7-Eleven",
-  "name": "7-Eleven",
   "lat": 12.9360948,
   "lng": 100.8885417,
   "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
@@ -5268,14 +5260,6 @@
  {
   "cat": "7-Eleven",
   "name": "7-Eleven",
-  "lat": 12.7546129,
-  "lng": 101.0356537,
-  "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
-  "id": "711-n13284178101"
- },
- {
-  "cat": "7-Eleven",
-  "name": "7-Eleven",
   "lat": 12.840671,
   "lng": 100.9064031,
   "note": "24 Stunden geöffnet",
@@ -6336,5 +6320,13 @@
   "lng": 101.0416936,
   "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
   "id": "711-w1592935821"
+ },
+ {
+  "cat": "7-Eleven",
+  "name": "7-Eleven",
+  "lat": 12.7546717,
+  "lng": 101.0360826,
+  "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
+  "id": "711-w1595290491"
  }
 ]
