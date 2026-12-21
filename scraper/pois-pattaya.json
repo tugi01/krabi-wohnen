@@ -2932,22 +2932,6 @@
  {
   "cat": "7-Eleven",
   "name": "7-Eleven",
-  "lat": 12.7248644,
-  "lng": 101.0547373,
-  "note": "24 Stunden geöffnet",
-  "id": "711-n1001527937"
- },
- {
-  "cat": "7-Eleven",
-  "name": "7-Eleven",
-  "lat": 12.9291521,
-  "lng": 100.8845338,
-  "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
-  "id": "711-n1044071402"
- },
- {
-  "cat": "7-Eleven",
-  "name": "7-Eleven",
   "lat": 12.9360948,
   "lng": 100.8885417,
   "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
@@ -3016,14 +3000,6 @@
   "lng": 100.8906332,
   "note": "24 Stunden geöffnet",
   "id": "711-n1560371072"
- },
- {
-  "cat": "7-Eleven",
-  "name": "7-Eleven",
-  "lat": 12.9095779,
-  "lng": 100.9170579,
-  "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
-  "id": "711-n1562521199"
  },
  {
   "cat": "7-Eleven",
@@ -3428,14 +3404,6 @@
  {
   "cat": "7-Eleven",
   "name": "7-Eleven",
-  "lat": 12.762718,
-  "lng": 100.8928658,
-  "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
-  "id": "711-n2164015966"
- },
- {
-  "cat": "7-Eleven",
-  "name": "7-Eleven",
   "lat": 12.9195807,
   "lng": 100.8827763,
   "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
@@ -3635,14 +3603,6 @@
  },
  {
   "cat": "7-Eleven",
-  "name": "7-Eleven – ถนนสุขุมวิท",
-  "lat": 12.7185878,
-  "lng": 101.0416422,
-  "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
-  "id": "711-n2844323902"
- },
- {
-  "cat": "7-Eleven",
   "name": "7-Eleven",
   "lat": 12.7224335,
   "lng": 101.0500125,
@@ -3740,8 +3700,8 @@
  {
   "cat": "7-Eleven",
   "name": "7-Eleven – อรุโณทัย",
-  "lat": 12.9316055,
-  "lng": 100.8942811,
+  "lat": 12.9316169,
+  "lng": 100.8942788,
   "note": "24 Stunden geöffnet",
   "id": "711-n3217236871"
  },
@@ -4364,14 +4324,6 @@
  {
   "cat": "7-Eleven",
   "name": "7-Eleven",
-  "lat": 12.9101557,
-  "lng": 100.8805442,
-  "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
-  "id": "711-n4744305835"
- },
- {
-  "cat": "7-Eleven",
-  "name": "7-Eleven",
   "lat": 13.1143596,
   "lng": 100.9249727,
   "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
@@ -4704,6 +4656,14 @@
   "lng": 100.8979275,
   "note": "24 Stunden geöffnet",
   "id": "711-n7733640984"
+ },
+ {
+  "cat": "7-Eleven",
+  "name": "7-Eleven",
+  "lat": 12.7628813,
+  "lng": 100.8930794,
+  "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
+  "id": "711-n7733799666"
  },
  {
   "cat": "7-Eleven",
@@ -5300,14 +5260,6 @@
  {
   "cat": "7-Eleven",
   "name": "7-Eleven",
-  "lat": 12.7546129,
-  "lng": 101.0356537,
-  "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
-  "id": "711-n13284178101"
- },
- {
-  "cat": "7-Eleven",
-  "name": "7-Eleven",
   "lat": 12.840671,
   "lng": 100.9064031,
   "note": "24 Stunden geöffnet",
@@ -5380,6 +5332,22 @@
  {
   "cat": "7-Eleven",
   "name": "7-Eleven",
+  "lat": 12.762465,
+  "lng": 100.8956858,
+  "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
+  "id": "711-n14225573120"
+ },
+ {
+  "cat": "7-Eleven",
+  "name": "7-Eleven",
+  "lat": 12.913242,
+  "lng": 100.863789,
+  "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
+  "id": "711-n14250643197"
+ },
+ {
+  "cat": "7-Eleven",
+  "name": "7-Eleven",
   "lat": 12.9215631,
   "lng": 100.7880327,
   "note": "24 Stunden geöffnet",
@@ -5424,6 +5392,14 @@
   "lng": 100.878785,
   "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
   "id": "711-w311526239"
+ },
+ {
+  "cat": "7-Eleven",
+  "name": "7-Eleven",
+  "lat": 12.929162,
+  "lng": 100.8846158,
+  "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
+  "id": "711-w312083893"
  },
  {
   "cat": "7-Eleven",
@@ -5540,8 +5516,8 @@
  {
   "cat": "7-Eleven",
   "name": "7-Eleven",
-  "lat": 12.9193174,
-  "lng": 100.9678931,
+  "lat": 12.9192467,
+  "lng": 100.9679024,
   "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
   "id": "711-w428471796"
  },
@@ -5900,8 +5876,8 @@
  {
   "cat": "7-Eleven",
   "name": "7-Eleven – อรุโณทัย",
-  "lat": 12.932572,
-  "lng": 100.894417,
+  "lat": 12.932567,
+  "lng": 100.8944178,
   "note": "24 Stunden geöffnet",
   "id": "711-w729965157"
  },
@@ -6190,7 +6166,7 @@
   "name": "7-Eleven",
   "lat": 12.8990446,
   "lng": 100.8794409,
-  "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
+  "note": "24 Stunden geöffnet",
   "id": "711-w1393219423"
  },
  {
@@ -6252,8 +6228,8 @@
  {
   "cat": "7-Eleven",
   "name": "7-Eleven",
-  "lat": 12.9438115,
-  "lng": 100.9729498,
+  "lat": 12.9437494,
+  "lng": 100.9729764,
   "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
   "id": "711-w1460488322"
  },
@@ -6296,5 +6272,61 @@
   "lng": 100.9064742,
   "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
   "id": "711-w1536522926"
+ },
+ {
+  "cat": "7-Eleven",
+  "name": "7-Eleven",
+  "lat": 12.910085,
+  "lng": 100.8803314,
+  "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
+  "id": "711-w1556554868"
+ },
+ {
+  "cat": "7-Eleven",
+  "name": "7-Eleven",
+  "lat": 12.9181235,
+  "lng": 100.8603152,
+  "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
+  "id": "711-w1564859214"
+ },
+ {
+  "cat": "7-Eleven",
+  "name": "7-Eleven",
+  "lat": 12.9387669,
+  "lng": 100.898738,
+  "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
+  "id": "711-w1567833437"
+ },
+ {
+  "cat": "7-Eleven",
+  "name": "7-Eleven",
+  "lat": 12.9095192,
+  "lng": 100.9175461,
+  "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
+  "id": "711-w1585807775"
+ },
+ {
+  "cat": "7-Eleven",
+  "name": "7-Eleven",
+  "lat": 12.8822244,
+  "lng": 100.8874227,
+  "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
+  "id": "711-w1588945135"
+ },
+ {
+  "cat": "7-Eleven",
+  "name": "7-Eleven",
+  "lat": 12.7186066,
+  "lng": 101.0416936,
+  "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
+  "id": "711-w1592935821"
+ },
+ {
+  "cat": "7-Eleven",
+  "name": "7-Eleven",
+  "lat": 12.7546717,
+  "lng": 101.0360826,
+  "note": "meist 24 Stunden geöffnet (Öffnungszeit nicht in OSM)",
+  "id": "711-w1595290491"
  }
 ]
