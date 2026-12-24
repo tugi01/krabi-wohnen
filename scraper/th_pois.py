@@ -82,7 +82,7 @@ def overpass(q: str, tries: int = 12):
     last = None
     for attempt in range(tries):
         url = SERVERS[attempt % len(SERVERS)]
-        r = subprocess.run(["curl", "-s", "-A", "krabi-wohnen/1.0 (thailand-wohnen POIs)", "--max-time", "300",
+        r = subprocess.run(["curl", "-s", "-A", "thailand-wohnen/1.0 (thailand-wohnen POIs)", "--max-time", "300",
                             url, "--data-urlencode", "data=" + q], capture_output=True, text=True)
         try:
             d = json.loads(r.stdout)

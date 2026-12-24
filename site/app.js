@@ -647,7 +647,7 @@ document.addEventListener('change', e => { if(e.target.id === 'setHaptic' && typ
 // Google Maps: Position als Pin anzeigen (von dort Route starten) bzw. Route vom Objekt zum Ziel (Roller)
 function gmPlace(lat, lng){ return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`; }
 function gmRoute(from, to){ return `https://www.google.com/maps/dir/?api=1&origin=${from.lat},${from.lng}&destination=${to.lat},${to.lng}&travelmode=two-wheeler`; }
-const APP_URL = 'https://tugi01.github.io/krabi-wohnen/';
+const APP_URL = 'https://tugi01.github.io/thailand-wohnen/';
 function toast(msg, ms = 2200){
   let el = $('#toast'); if(!el){ el = document.createElement('div'); el.id='toast'; el.className='toast'; el.setAttribute('role','status'); document.body.appendChild(el); }
   el.textContent = msg; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(()=>el.classList.remove('show'), ms);

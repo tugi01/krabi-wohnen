@@ -1,6 +1,6 @@
 import { createRequire } from 'module';
 const { webkit } = createRequire('/Users/tugrulcinkaya/Projects/fashion-id/package.json')('playwright');
-const URL = 'https://tugi01.github.io/krabi-wohnen/';
+const URL = 'https://tugi01.github.io/thailand-wohnen/';
 let fails = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if(!c) fails++; };
 const b = await webkit.launch(); const p = await (await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true})).newPage();
 const errs = []; p.on('pageerror', e => errs.push(e.message));

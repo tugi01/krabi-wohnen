@@ -68,7 +68,7 @@ def overpass(q: str):
                 "https://maps.mail.ru/osm/tools/overpass/api/interpreter"):
         try:
             body = urllib.parse.urlencode({"data": q}).encode()
-            req = urllib.request.Request(url, data=body, headers={"User-Agent": "krabi-wohnen/1.0"})
+            req = urllib.request.Request(url, data=body, headers={"User-Agent": "thailand-wohnen/1.0"})
             with urllib.request.urlopen(req, timeout=150) as r:
                 return json.loads(r.read().decode())["elements"]
         except Exception as e:  # noqa: BLE001

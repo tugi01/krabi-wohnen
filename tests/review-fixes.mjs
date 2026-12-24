@@ -64,7 +64,7 @@ for (const [name, bt] of [['webkit', webkit], ['chromium', chromium]]) {
   ok(/Schätzungen/.test(note) && !/Straßen-km/.test(note), `${name}: B17 Hinweis ohne Widerspruch`);
   // B8 Zurück schließt Blatt, App bleibt
   await p.goBack(); await p.waitForTimeout(600);
-  ok(await p.$eval('#detail', d => d.hidden) && /krabi-wohnen|127\.0\.0\.1/.test(p.url()), `${name}: B8 Zurück schließt das Inserat, App bleibt offen`);
+  ok(await p.$eval('#detail', d => d.hidden) && /thailand-wohnen|127\.0\.0\.1/.test(p.url()), `${name}: B8 Zurück schließt das Inserat, App bleibt offen`);
   // B8 Link zum Inserat
   await p.click('.card:not(:has(.badge.own)) .body'); await p.waitForSelector('#detail:not([hidden])');
   const link = p.url(); await p.$eval('#detail .close', e => e.click()); await p.waitForTimeout(300);

@@ -485,7 +485,7 @@ def from_city(l, prov):
     return {k: v for k, v in r.items() if v not in (None, "", [], {})}
 
 
-EXTRA_URL = "https://github.com/tugi01/krabi-wohnen/releases/download/th-data/th-extra-{}.json.gz"
+EXTRA_URL = "https://github.com/tugi01/thailand-wohnen/releases/download/th-data/th-extra-{}.json.gz"
 
 
 def load_extra(a, src):

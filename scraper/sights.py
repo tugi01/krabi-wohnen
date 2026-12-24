@@ -10,7 +10,7 @@ from collections import Counter, defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "site", "data", "sights")
-UA = "ThailandWohnen/1.0 (https://tugi01.github.io/krabi-wohnen/)"
+UA = "ThailandWohnen/1.0 (https://tugi01.github.io/thailand-wohnen/)"
 
 KINDS = {   # Wikidata-Klasse -> Anzeige (Auswahl nach den häufigsten Arten bekannter Orte in Thailand)
     "Q427287": "Tempel (Wat)", "Q13016741": "Khmer-Tempel", "Q5393308": "Tempel", "Q842402": "Tempel",
